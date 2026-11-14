@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nba-intelligence-platform"
+version = "0.1.0"
+description = "NBA analytics, eventing, spatial intelligence, and biomechanics research platform"
+requires-python = ">=3.11,<3.13"
+dependencies = ["streamlit>=1.40,<2", "duckdb>=1.1,<2", "pandas>=2.1,<3", "numpy>=1.26,<3", "plotly>=5.22,<7", "opencv-python-headless>=4.9,<5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.6,<1"]
+pose = ["mediapipe>=0.10,<0.11"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
