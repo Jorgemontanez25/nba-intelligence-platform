@@ -2,7 +2,7 @@
 
 **Advanced Basketball Analytics | Computer Vision | Tactical Intelligence | Biomechanics**
 
-An English-language Python/Streamlit research platform for performance and eventing analytics, tactical and spatial intelligence, and biomechanics/player development.
+A Python/Streamlit research platform for performance and eventing analytics, tactical and spatial intelligence, and biomechanics/player development.
 
 ## Core modules
 
@@ -23,6 +23,25 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
+
+## Verify the Streamlit app
+
+From the repository folder in Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit --version
+.\.venv\Scripts\python.exe scripts\bootstrap.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open http://localhost:8501 in your browser if it does not open automatically. Verify the three pages using Streamlit's sidebar:
+
+- **Performance & Eventing:** synthetic team/player tables and the event timeline.
+- **Tactical & Spatial Intelligence:** full realistic court, fictional shot dots and a tracking snapshot.
+- **Biomechanics & Player Development:** local video upload, frame navigation and YouTube preview (no remote frame analysis).
+
+Stop the local app with `Ctrl+C` in PowerShell. Optional pose estimation requires `pip install -e ".[pose]"`. These are prototype functions; advanced analysis is still under development.
 
 ## Data and licensing
 
