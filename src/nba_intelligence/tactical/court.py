@@ -19,7 +19,7 @@ RIM = "#D55436"
 
 # Court boundaries stay at true data coordinates; only the *display* is padded.
 COURT_MARGIN_FT = 2.25
-BOUNDARY_WIDTH = 4
+BOUNDARY_WIDTH = 5
 MAIN_LINE_WIDTH = 2.1
 MINOR_LINE_WIDTH = 1.1
 
@@ -48,6 +48,23 @@ def _arc(fig, cx, cy, radius, start, end, color=PAINT_LINE, width=2, dash=None, 
     path = "M " + " L ".join(f"{x:.5f},{y:.5f}" for x,y in points)
     fig.add_shape(type="path", path=path, line=dict(color=color, width=width, dash=dash),
                   layer="above")
+
+
+def _draw_playing_boundary(fig: go.Figure) -> None:
+    """Draw four joined, unmistakable sidelines/baselines at the true court limits.
+
+    The segment endpoints are intentional and do not inset or scale coordinates.
+    Drawing each side after all other court features keeps the playable area
+    visually separated from the surrounding wooden apron.
+    """
+    edges = (
+        (0, 0, COURT_LENGTH_FT, 0),
+        (COURT_LENGTH_FT, 0, COURT_LENGTH_FT, COURT_WIDTH_FT),
+        (COURT_LENGTH_FT, COURT_WIDTH_FT, 0, COURT_WIDTH_FT),
+        (0, COURT_WIDTH_FT, 0, 0),
+    )
+    for x0, y0, x1, y1 in edges:
+        _line(fig, x0, y0, x1, y1, color=PAINT_LINE, width=BOUNDARY_WIDTH)
 
 
 def draw_court(fig: go.Figure) -> go.Figure:
@@ -134,8 +151,8 @@ def draw_court(fig: go.Figure) -> go.Figure:
         _line(fig, marker_x, 0, marker_x, 3, width=MINOR_LINE_WIDTH)
         _line(fig, marker_x, 47, marker_x, 50, width=MINOR_LINE_WIDTH)
 
-    # Crisp 94 x 50 ft boundary, on top of seams and other graphics.
-    _rect(fig, 0, 0, COURT_LENGTH_FT, COURT_WIDTH_FT, width=BOUNDARY_WIDTH)
+    # Explicitly close all four sides of the playable area over other markings.
+    _draw_playing_boundary(fig)
 
     outer = margin + 0.5
     fig.update_xaxes(
