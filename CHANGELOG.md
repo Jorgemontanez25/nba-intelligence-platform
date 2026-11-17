@@ -2,6 +2,9 @@
 
 ## Unreleased — Research foundation
 
+- Replaced the court's outer rectangular outline with four explicit connected 5px sidelines/baselines, rendered last to clearly close the playable area.
+- Added regression tests for all four sides and unchanged shot-overlay coordinates.
+
 - Refined realistic full-court rendering: continuous perimeter, warmer low-contrast hardwood, cleaner lanes, consistent line weights and padded canvas without changing 94 × 50 ft tracking coordinates.
 - Added geometry and perimeter regression checks.
 
