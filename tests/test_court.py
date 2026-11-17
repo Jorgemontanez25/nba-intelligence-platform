@@ -1,12 +1,17 @@
 import pandas as pd
 import plotly.graph_objects as go
-from nba_intelligence.tactical.court import court_figure, draw_court
+from nba_intelligence.tactical.court import (
+    BOUNDARY_WIDTH,
+    COURT_MARGIN_FT,
+    court_figure,
+    draw_court,
+)
 
 
 def test_court_geometry_bounds():
     fig = court_figure()
-    assert tuple(fig.layout.xaxis.range) == (-1, 95)
-    assert tuple(fig.layout.yaxis.range) == (-1, 51)
+    assert tuple(fig.layout.xaxis.range) == (-COURT_MARGIN_FT - 0.5, 94 + COURT_MARGIN_FT + 0.5)
+    assert tuple(fig.layout.yaxis.range) == (-COURT_MARGIN_FT - 0.5, 50 + COURT_MARGIN_FT + 0.5)
     assert len(fig.layout.shapes) > 50
 
 
@@ -18,7 +23,7 @@ def test_full_court_preserves_shots_on_both_sides():
     fig = court_figure(shots=shots)
     trace = [t for t in fig.data if t.name == "Synthetic shots"][0]
     assert list(trace.x) == [12, 80]
-    assert fig.layout.xaxis.range[1] == 95
+    assert fig.layout.xaxis.range[1] > 94
 
 
 def test_realistic_court_has_both_three_point_arcs_and_all_boundary_lines():
@@ -27,7 +32,7 @@ def test_realistic_court_has_both_three_point_arcs_and_all_boundary_lines():
     assert sum("M " in p for p in paths) >= 8
     bounds = [s for s in fig.layout.shapes
               if s.type == "rect" and s.x0 == 0 and s.x1 == 94 and s.y0 == 0 and s.y1 == 50]
-    assert any(s.line.width == 3 for s in bounds)
+    assert any(s.line.width == BOUNDARY_WIDTH for s in bounds)
 
 
 def test_court_is_fixed_no_view_style_switch_parameters():
@@ -35,3 +40,24 @@ def test_court_is_fixed_no_view_style_switch_parameters():
     parameters = inspect.signature(court_figure).parameters
     assert "view" not in parameters
     assert "style" not in parameters
+
+
+def test_perimeter_maintains_true_94x50_coordinate_system():
+    fig = court_figure()
+    outlines = [s for s in fig.layout.shapes if s.type == "rect"
+                and s.x0 == 0 and s.y0 == 0 and s.x1 == 94 and s.y1 == 50]
+    assert len(outlines) == 1
+    assert outlines[0].line.width > 2
+    assert fig.layout.xaxis.range[0] < 0
+    assert fig.layout.yaxis.range[1] > 50
+
+
+def test_paint_and_basket_geometry_remain_symmetric():
+    fig = draw_court(go.Figure())
+    rims = sorted((round(s.x0 + s.x1, 2) / 2 for s in fig.layout.shapes
+                   if s.type == "circle" and s.line.color == "#D55436"))
+    assert rims == [5.25, 88.75]
+    lanes = [(s.x0, s.x1, s.y0, s.y1) for s in fig.layout.shapes
+             if s.type == "rect" and s.y0 == 17 and s.y1 == 33
+             and s.line.width > 0]
+    assert sorted(lanes) == [(0, 19, 17, 33), (75, 94, 17, 33)]
